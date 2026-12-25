@@ -2,6 +2,8 @@
 // Muros, pisos y techos de las Estaciones, sin texturas (todo sale de la posición en el mundo):
 //   · Rejilla de neón de 1 m en todas las caras.
 //   · Solo en muros: renglones de código y una banda de escaneo que sube.
+//   · Bits de luz que viajan por las líneas, y la rejilla «despierta» en ondas alrededor de la cámara.
+//   · Losetas del piso que se encienden y apagan al azar, como memoria leyéndose.
 //   · Luz, sombras, lightmaps, SSAO y reflejos de las Reflection Probes los pone el PBR de URP.
 
 Shader "NOS/StationKit"
@@ -16,6 +18,11 @@ Shader "NOS/StationKit"
         _CodeEmission ("Brillo del código", Range(0, 4)) = 0.5
         _ScanSpeed ("Velocidad del escaneo (m/s)", Float) = 1.5
         _ScanEmission ("Brillo del escaneo", Range(0, 2)) = 0.25
+        [HDR] _PulseColor ("Color de los bits viajeros", Color) = (0.45, 1.6, 2.4, 1)
+        _PulseEmission ("Brillo de los bits", Range(0, 4)) = 1.1
+        _PulseSpeed ("Velocidad de los bits (m/s)", Float) = 5
+        _WakeEmission ("Onda alrededor de la cámara", Range(0, 2)) = 0.55
+        _TileEmission ("Losetas encendidas", Range(0, 1)) = 0.16
         _FloorSmoothness ("Pulido del piso (reflejo)", Range(0, 1)) = 0.85
         _WallSmoothness ("Pulido de muros y techo", Range(0, 1)) = 0.3
     }
@@ -29,9 +36,10 @@ Shader "NOS/StationKit"
         #pragma target 3.5
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         CBUFFER_START(UnityPerMaterial)
-            half4 _WallColorTop, _LineColor;
-            float _LineWidth, _ScanSpeed;
+            half4 _WallColorTop, _LineColor, _PulseColor;
+            float _LineWidth, _ScanSpeed, _PulseSpeed;
             half _LineEmission, _CodeDensity, _CodeEmission, _ScanEmission, _FloorSmoothness, _WallSmoothness;
+            half _PulseEmission, _WakeEmission, _TileEmission;
         CBUFFER_END
         ENDHLSL
 
@@ -121,6 +129,41 @@ Shader "NOS/StationKit"
                 return code * _CodeEmission * (0.35 + scan) + scan * _ScanEmission;
             }
 
+            // Bits de luz sobre las líneas de un eje: `along` es la coordenada a lo largo de la línea y
+            // `lineId` el número de línea. Cada línea tiene su sentido, su desfase y a veces ningún bit.
+            half TravellingBits(float along, float lineId, float seed)
+            {
+                float random = CellValue(float2(lineId, seed));
+                float direction = random > 0.5 ? 1.0 : -1.0;
+                float head = frac((along * direction - _Time.y * _PulseSpeed * (0.6 + random)) / 14.0 + random * 7.0);
+                return step(0.62, CellValue(float2(lineId, seed + 5.0))) * exp(-26.0 * (1.0 - head));   // Cabeza brillante y cola.
+            }
+
+            // Todo lo que se mueve sobre la rejilla (se suma al color base de las líneas).
+            half3 LivingGrid(float2 uv, float3 positionWS, bool isWall)
+            {
+                float2 derivative = max(fwidth(uv), 1e-5);
+                float2 near = abs(frac(uv - 0.5) - 0.5);
+                float2 onLine = 1.0 - saturate((near - _LineWidth) / (derivative * 1.5));       // Un poco más ancho que la línea.
+                float2 halo = exp(-near * near * 260.0) * 0.55 + onLine;                        // Resplandor de ~6 cm a cada lado.
+                float2 id = floor(uv + 0.5);
+                half bits = max(halo.x * TravellingBits(uv.y, id.x, 1.0), halo.y * TravellingBits(uv.x, id.y, 9.0));
+                half fade = saturate(1.0 - max(derivative.x, derivative.y) * 3.0);
+
+                // Onda circular que sale de la cámara y se apaga a los 9 m: el lugar reacciona a tu presencia.
+                float distanceToEye = distance(positionWS, _WorldSpaceCameraPos);
+                half wave = pow(saturate(sin(distanceToEye * 1.4 - _Time.y * 3.0)), 6.0) * saturate(1.0 - distanceToEye / 9.0);
+                half wake = max(onLine.x, onLine.y) * wave * _WakeEmission;
+
+                // Losetas: cada una cambia de valor cada cierto tiempo y solo unas pocas se encienden.
+                float2 tile = floor(uv);
+                float beat = _Time.y * 0.35 + CellValue(tile + 3.0);
+                half lit = smoothstep(0.93, 1.0, CellValue(tile + floor(beat) * 13.0)) * sin(frac(beat) * PI);
+                half tileGlow = lit * _TileEmission * (isWall ? 0.4 : 1.0);
+
+                return (_PulseColor.rgb * (bits * _PulseEmission + wake) + _LineColor.rgb * tileGlow) * fade;
+            }
+
             half4 Frag(Varyings input) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(input);
@@ -132,8 +175,11 @@ Shader "NOS/StationKit"
                 bool isWall = n.y < max(n.x, n.z);
                 float2 uv = isWall ? (n.x > n.z ? pos.zy : pos.xy) : pos.xz;
 
-                half3 emission = _LineColor.rgb * NOS_GridLines(uv, _LineWidth) * _LineEmission;
+                // La rejilla pierde brillo con la distancia: da profundidad y deja destacar lo que se mueve.
+                half aerial = lerp(1.0, 0.35, saturate(distance(pos, _WorldSpaceCameraPos) / 45.0));
+                half3 emission = _LineColor.rgb * NOS_GridLines(uv, _LineWidth) * _LineEmission * aerial;
                 if (isWall) emission += _LineColor.rgb * WallGlow(uv, pos.y);
+                emission += LivingGrid(uv, pos, isWall);
 
                 // Iluminación PBR de URP: luces, sombras, luz horneada, SSAO y reflejos (más fuertes al ver de lado).
                 InputData light = (InputData)0;

@@ -20,9 +20,13 @@ using UnityEngine;
 /// <item>Al morir, <see cref="EnemyHealth"/> reproduce <b>Death</b> antes de los fragmentos.</item>
 /// </list>
 /// Con animaciones, el latido por escala del prototipo se desactiva.
+///
+/// Comportamiento: no abre la puerta por un jugador que está detrás de una pared, avisa a los enemigos
+/// cercanos al verlo, se defiende soltando una araña cuando lo golpean y, mientras menos vida le queda,
+/// más seguido las suelta.
 /// </remarks>
 [RequireComponent(typeof(EnemyHealth))]
-public class SpiderSpawner : MonoBehaviour
+public class SpiderSpawner : MonoBehaviour, IGroupEnemy
 {
     [Header("Spawn Settings")]
     [SerializeField] private GameObject spiderPrefab;
@@ -39,6 +43,13 @@ public class SpiderSpawner : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float spawnMoment = 0.5f;
     [Tooltip("Distancia en metros que la araña camina hacia afuera del caballo antes de atacar al jugador.")]
     [SerializeField, Min(0.5f)] private float exitWalkDistance = 2.6f;
+
+    [Header("Inteligencia")]
+    [SerializeField] private EnemySenses senses = new EnemySenses();
+    [Tooltip("Con la vida casi en cero, el intervalo entre arañas se multiplica por este valor.")]
+    [SerializeField, Range(0.2f, 1f)] private float desperateInterval = 0.5f;
+    [Tooltip("Radio en el que avisa a otros enemigos al ver al jugador, en m.")]
+    [SerializeField, Min(0f)] private float alarmRadius = 18f;
 
     [Header("Visual Pulse")]
     [SerializeField] private float pulseFrequency = 1.5f;
@@ -61,6 +72,25 @@ public class SpiderSpawner : MonoBehaviour
     private PlayerHealth player;
     private bool playerDetected;
     private bool isSpawning;
+
+    /// <inheritdoc/>
+    public Transform Body => transform;
+
+    private void OnEnable() => EnemyGroup.Join(this);
+
+    private void OnDisable() => EnemyGroup.Leave(this);
+
+    /// <summary>Un compañero vio al jugador.</summary>
+    public void HearAlarm(Vector3 playerPosition) => senses.Notice(playerPosition);
+
+    /// <summary>Al recibir un golpe suelta una araña en cuanto puede (como mucho una cada segundo y medio).</summary>
+    private void OnHurt(int damage)
+    {
+        if (player != null) senses.Notice(player.transform.position);
+        nextSpawnTime = Mathf.Min(nextSpawnTime, Mathf.Max(Time.time, lastSpawnTime + 1.5f));
+    }
+
+    private float lastSpawnTime = -99f;
 
     private void Awake()
     {
@@ -107,6 +137,7 @@ public class SpiderSpawner : MonoBehaviour
     private void Start()
     {
         nextSpawnTime = Time.time + initialSpawnDelay;
+        health.onTakeDamage.AddListener(OnHurt);
     }
 
     private void Update()
@@ -136,6 +167,7 @@ public class SpiderSpawner : MonoBehaviour
         if (!playerDetected)
         {
             playerDetected = true;
+            EnemyGroup.RaiseAlarm(this, player.transform.position, alarmRadius);
             nextSpawnTime = Mathf.Min(nextSpawnTime, Time.time);
         }
 
@@ -144,8 +176,10 @@ public class SpiderSpawner : MonoBehaviour
             if (activeSpiders.Count < maxActiveSpiders)
             {
                 StartCoroutine(animated ? AnimatedSpawnRoutine() : SpawnSpiderRoutine());
+                lastSpawnTime = Time.time;
             }
-            nextSpawnTime = Time.time + spawnInterval;
+            float healthLeft = health != null ? (float)health.CurrentHealth / Mathf.Max(1, health.MaxHealth) : 1f;
+            nextSpawnTime = Time.time + spawnInterval * Mathf.Lerp(desperateInterval, 1f, healthLeft);
         }
     }
 
@@ -158,7 +192,8 @@ public class SpiderSpawner : MonoBehaviour
             if (playerObj != null) player = playerObj.GetComponent<PlayerHealth>();
             if (player == null) return false;
         }
-        return !player.IsDead && Vector3.Distance(transform.position, player.transform.position) <= detectionRange;
+        senses.Tick(transform, 1.4f, player, detectionRange);
+        return !player.IsDead && senses.IsAware && Vector3.Distance(transform.position, player.transform.position) <= detectionRange * 1.4f;
     }
 
     /// <summary>Abre la puerta con la animación Spawn, suelta la araña a mitad y vuelve a reposo.</summary>

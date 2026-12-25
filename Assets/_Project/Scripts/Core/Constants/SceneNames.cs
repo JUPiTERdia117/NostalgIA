@@ -25,7 +25,9 @@ namespace NostalgIA.Core
         public const string OtherDimension = "OtherDimension";
         /// <summary>Estación 2 (Verano), nivel Frutiger Aero; se carga en segundo plano desde el Tutorial.</summary>
         public const string VeranoFrutiger = "20_Verano_Frutiger";
-        /// <summary>Estación 3 (Otoño), nivel Dreamcore / Liminal.</summary>
+        /// <summary>Estación 3 (Otoño): dreamcore, espacios liminales y vaporwave.</summary>
+        public const string Otono = "30_Otono_Liminal";
+        /// <summary>Primer boceto de la Estación 3; ya no se usa en el juego.</summary>
         public const string Dreamcore = "dreamcore";
         /// <summary>Estación 4 (Invierno), laberinto circular de TVs y combate contra la IA.</summary>
         public const string InviernoIA = "40_Invierno_IA";
@@ -39,6 +41,7 @@ namespace NostalgIA.Core
             public const string Tutorial = "Assets/_Project/Scenes/Stations/Tutorial.unity";
             public const string OtherDimension = "Assets/_Project/Scenes/Stations/OtherDimension.unity";
             public const string VeranoFrutiger = "Assets/_Project/Scenes/Stations/20_Verano_Frutiger.unity";
+            public const string Otono = "Assets/_Project/Scenes/Stations/30_Otono_Liminal.unity";
             public const string Dreamcore = "Assets/_Project/Scenes/Stations/dreamcore.unity";
             public const string InviernoIA = "Assets/_Project/Scenes/Stations/40_Invierno_IA.unity";
             public const string EstacionFinal = "Assets/_Project/Scenes/Stations/50_Estacion_Final.unity";

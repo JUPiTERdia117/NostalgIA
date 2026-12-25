@@ -1207,7 +1207,11 @@ PrefabInstance:
     - target: {fileID: 351642387520108176, guid: 0a68be1bd13d8694e8d8fe85574ac075, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 7d0bf143b7f92401aa95f23adae385f8, type: 3}
+      objectReference: {fileID: 21300000, guid: 3899856e3c9bc49a49e7a4f1d54d2bc2, type: 3}
+    - target: {fileID: 351642387520108176, guid: 0a68be1bd13d8694e8d8fe85574ac075, type: 3}
+      propertyPath: m_Color.a
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 351642387682386969, guid: 0a68be1bd13d8694e8d8fe85574ac075, type: 3}
       propertyPath: m_text
       value: Selecciona el nivel
@@ -1274,7 +1278,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 351642387853593216, guid: 0a68be1bd13d8694e8d8fe85574ac075, type: 3}
       propertyPath: m_Name
-      value: Level 2(ASP)
+      value: Level2
       objectReference: {fileID: 0}
     - target: {fileID: 351642387853593220, guid: 0a68be1bd13d8694e8d8fe85574ac075, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
@@ -3451,6 +3455,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 351642387516592594, guid: 0a68be1bd13d8694e8d8fe85574ac075, type: 3}
       insertIndex: -1
       addedObject: {fileID: 487449134}
+    - targetCorrespondingSourceObject: {fileID: 351642387853593216, guid: 0a68be1bd13d8694e8d8fe85574ac075, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 487449137}
     - targetCorrespondingSourceObject: {fileID: 352915749616479018, guid: 0a68be1bd13d8694e8d8fe85574ac075, type: 3}
       insertIndex: -1
       addedObject: {fileID: 0}
@@ -3507,6 +3514,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelSelectCard
   sceneName: Tutorial
   loadOnClick: 0
+  menu: {fileID: 1511031354}
+  font: {fileID: 11400000, guid: ae5d91afdc34f4d40a8cb071877d2cbc, type: 2}
+--- !u!1 &487449136 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 351642387853593216, guid: 0a68be1bd13d8694e8d8fe85574ac075, type: 3}
+  m_PrefabInstance: {fileID: 487449131}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &487449137
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 487449136}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7dc9711801f24f6e83954a226830eec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelSelectCard
+  sceneName: 30_Otono_Liminal
+  loadOnClick: 1
   menu: {fileID: 1511031354}
   font: {fileID: 11400000, guid: ae5d91afdc34f4d40a8cb071877d2cbc, type: 2}
 --- !u!1 &603670067

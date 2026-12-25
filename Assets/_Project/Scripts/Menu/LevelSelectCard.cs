@@ -60,7 +60,10 @@ public sealed class LevelSelectCard : MonoBehaviour
 
         if (!unlocked)
         {
-            status.text = "BLOQUEADO\n<size=75%>Completa el Tutorial</size>";
+            // Dice qué nivel falta: Verano pide el Tutorial y Otoño pide Verano.
+            LevelCatalog.TryGet(sceneName, out LevelCatalog.Level level);
+            string required = LevelCatalog.TryGet(level.RequiredScene, out LevelCatalog.Level previous) ? previous.Title : "el nivel anterior";
+            status.text = $"BLOQUEADO\n<size=75%>Completa {required}</size>";
             return;
         }
 

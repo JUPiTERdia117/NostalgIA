@@ -94,4 +94,14 @@ namespace NostalgIA.Core.State
         /// <summary>Alcance máximo actual, en metros (incluye mejoras).</summary>
         float MaxRange { get; }
     }
+
+    /// <summary>Algo que vigila al jugador (los bustos de Otoño). La presentación lo lee para pintar su estado.</summary>
+    public interface IAlertSource
+    {
+        /// <summary>De 0 (tranquilo) a 1 (a punto de hacer daño).</summary>
+        float Alert { get; }
+
+        /// <summary>Ya fue destruido.</summary>
+        bool IsBroken { get; }
+    }
 }

@@ -21400,11 +21400,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1917498249231754745, guid: 6dca3296afaed4206b5e70be896a5e8e, type: 3}
       propertyPath: destinationSceneName
-      value: dreamcore
+      value: 30_Otono_Liminal
       objectReference: {fileID: 0}
     - target: {fileID: 1917498249231754745, guid: 6dca3296afaed4206b5e70be896a5e8e, type: 3}
       propertyPath: destinationScenePath
-      value: Assets/_Project/Scenes/Stations/dreamcore.unity
+      value: Assets/_Project/Scenes/Stations/30_Otono_Liminal.unity
       objectReference: {fileID: 0}
     - target: {fileID: 2659011614355926834, guid: 6dca3296afaed4206b5e70be896a5e8e, type: 3}
       propertyPath: m_IsActive

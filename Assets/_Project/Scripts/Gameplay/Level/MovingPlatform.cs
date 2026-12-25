@@ -28,6 +28,14 @@ namespace NostalgIA.Gameplay.Level
         [Tooltip("Desfase inicial del ciclo entre 0 y 1 para alternar dos plataformas vecinas.")]
         [SerializeField, Range(0f, 1f)] private float phaseOffset;
 
+        [Header("Órbita (opcional: si el radio es mayor que 0 sustituye al vaivén)")]
+        [Tooltip("Radio del círculo que recorre, en metros. La plataforma no gira: siempre queda horizontal.")]
+        [SerializeField, Min(0f)] private float orbitRadius;
+        [Tooltip("Eje del círculo. (0,1,0) = carrusel; (0,0,1) = rueda de la fortuna.")]
+        [SerializeField] private Vector3 orbitAxis = Vector3.up;
+        [Tooltip("Segundos que tarda en dar una vuelta (negativo = sentido contrario).")]
+        [SerializeField] private float orbitPeriod = 16f;
+
         [Header("Carga superior")]
         [Tooltip("Si está activo, arrastra también objetos con Rigidbody apoyados encima (como orbes absorbibles).")]
         [SerializeField] private bool carryRigidbodies = true;
@@ -56,6 +64,19 @@ namespace NostalgIA.Gameplay.Level
         {
             travelOffset = offsetFromStart;
             travelDuration = Mathf.Max(0.25f, duration);
+            phaseOffset = Mathf.Repeat(offset01, 1f);
+            cargoHalfExtents = halfExtents;
+            cargoCenterY = centerY;
+        }
+
+        /// <summary>
+        /// Configura la órbita desde un constructor de editor. El centro es la posición de la plataforma en escena.
+        /// </summary>
+        public void ConfigureOrbit(float radius, Vector3 axis, float period, float offset01, Vector3 halfExtents, float centerY)
+        {
+            orbitRadius = radius;
+            orbitAxis = axis;
+            orbitPeriod = period;
             phaseOffset = Mathf.Repeat(offset01, 1f);
             cargoHalfExtents = halfExtents;
             cargoCenterY = centerY;
@@ -124,6 +145,15 @@ namespace NostalgIA.Gameplay.Level
         /// </summary>
         private Vector3 EvaluatePosition(float timeSeconds)
         {
+            if (orbitRadius > 0f)
+            {
+                // Vector perpendicular al eje, girado según el tiempo: posición = centro + R·giro(t).
+                Vector3 axis = orbitAxis.sqrMagnitude > 0.001f ? orbitAxis.normalized : Vector3.up;
+                Vector3 arm = Mathf.Abs(axis.y) > 0.5f ? Vector3.right : Vector3.down;
+                float turns = timeSeconds / (Mathf.Abs(orbitPeriod) < 0.5f ? 0.5f : orbitPeriod) + phaseOffset;
+                return originWorldPosition + Quaternion.AngleAxis(turns * 360f, axis) * arm * orbitRadius;
+            }
+
             float u = (timeSeconds / Mathf.Max(0.25f, travelDuration)) + phaseOffset * 2f;
             float s = 0.5f - 0.5f * Mathf.Cos(u * Mathf.PI);
             return originWorldPosition + travelOffset * s;
@@ -166,6 +196,11 @@ namespace NostalgIA.Gameplay.Level
             Vector3 a = Application.isPlaying ? originWorldPosition : transform.position;
             Vector3 b = a + travelOffset;
             Gizmos.color = new Color(0.72f, 0.25f, 1f, 0.9f);
+            if (orbitRadius > 0f)
+            {
+                Gizmos.DrawWireSphere(a, orbitRadius);
+                return;
+            }
             Gizmos.DrawLine(a, b);
             Gizmos.DrawWireSphere(a, 0.35f);
             Gizmos.DrawWireSphere(b, 0.35f);

@@ -1,4 +1,5 @@
 using NostalgIA.Core.Events;
+using NostalgIA.Gameplay.Enemies;
 using NostalgIA.Gameplay.Player;
 using NostalgIA.Presentation.Audio;
 using System.Collections;
@@ -9,9 +10,15 @@ using UnityEngine;
 /// y realiza un ataque estilo "abrazacaras" saltando directo al rostro del jugador
 /// y aferrándose a su pantalla con forcejeo visual y daño continuo.
 /// </summary>
+/// <remarks>
+/// Caza en grupo: cada araña llega por un lado distinto (<see cref="flankAngle"/>), no se enciman y solo
+/// una salta a la cara a la vez (<see cref="EnemyGroup"/>); las demás rodean y esperan su turno.
+/// Necesita ver u oír al jugador (<see cref="EnemySenses"/>), no camina hacia el vacío y, si pierde al
+/// jugador, busca donde lo vio por última vez y luego deambula cerca de su nido.
+/// </remarks>
 [RequireComponent(typeof(EnemyHealth))]
 [RequireComponent(typeof(Rigidbody))]
-public class SpiderEnemyController : MonoBehaviour
+public class SpiderEnemyController : MonoBehaviour, IGroupEnemy
 {
     public enum SpiderState
     {
@@ -34,6 +41,13 @@ public class SpiderEnemyController : MonoBehaviour
     [SerializeField] private float forwardWallCheckDistance = 0.9f;
     [SerializeField] private float groundOffset = 0.38f;
     [SerializeField] private LayerMask surfaceMask = ~0;
+
+    [Header("Inteligencia")]
+    [SerializeField] private EnemySenses senses = new EnemySenses();
+    [Tooltip("Ángulo máximo con el que se abre hacia los lados para llegar por los flancos, en grados.")]
+    [SerializeField, Range(0f, 80f)] private float flankAngle = 50f;
+    [Tooltip("Radio en el que avisa a otros enemigos al ver al jugador, en m.")]
+    [SerializeField, Min(0f)] private float alarmRadius = 12f;
 
     [Header("Facehugger Leap Settings")]
     [SerializeField] private float jumpRange = 8.5f;
@@ -83,6 +97,25 @@ public class SpiderEnemyController : MonoBehaviour
     private float nextLatchDamageTime;
     private readonly RaycastHit[] surfaceHits = new RaycastHit[8];
 
+    private Vector3 homePosition;
+    private Vector3 lastGroundedPosition;
+    private float flankSide;
+    private float airTime;
+    private bool wasAware;
+
+    /// <summary>Metros por debajo de su nido a partir de los cuales se considera que cayó al vacío.</summary>
+    private const float FallLimit = 35f;
+
+    /// <inheritdoc/>
+    public Transform Body => transform;
+
+    private void OnEnable() => EnemyGroup.Join(this);
+
+    private void OnDisable() => EnemyGroup.Leave(this);
+
+    /// <summary>Un compañero vio al jugador.</summary>
+    public void HearAlarm(Vector3 playerPosition) => senses.Notice(playerPosition);
+
     // Cache de patas para animación de forcejeo
     private Transform[] legTransforms;
     private Quaternion[] originalLegRotations;
@@ -97,6 +130,8 @@ public class SpiderEnemyController : MonoBehaviour
         rb.isKinematic = true;
         rb.useGravity = false;
 
+        homePosition = lastGroundedPosition = transform.position;
+        flankSide = Random.Range(-1f, 1f);
         // Excluir capas de jugador e ignorar raycasts
         surfaceMask &= ~(1 << LayerMask.NameToLayer("Player"));
         surfaceMask &= ~(1 << LayerMask.NameToLayer("Ignore Raycast"));
@@ -107,6 +142,7 @@ public class SpiderEnemyController : MonoBehaviour
         // Si recibe daño mientras está en la cara, soltarse inmediatamente
         health.onTakeDamage.AddListener((dmg) =>
         {
+            if (player != null) senses.Notice(player.transform.position);
             if (state == SpiderState.FacehuggerLatched)
             {
                 DetachFromFace();
@@ -277,6 +313,13 @@ public class SpiderEnemyController : MonoBehaviour
             return;
         }
 
+        // Cayó al vacío (por ejemplo, al fallar un salto en Otoño): se elimina en vez de caer para siempre.
+        if (transform.position.y < homePosition.y - FallLimit)
+        {
+            health.Die();
+            return;
+        }
+
         switch (state)
         {
             case SpiderState.Crawling:
@@ -335,28 +378,56 @@ public class SpiderEnemyController : MonoBehaviour
 
     private void HandleCrawlingState()
     {
-        float distToPlayer = Vector3.Distance(transform.position, player.transform.position);
+        senses.Tick(transform, 0.3f, player, detectionRange);
+        bool aware = senses.IsAware;
+        if (aware && !wasAware) EnemyGroup.RaiseAlarm(this, senses.LastKnownPosition, alarmRadius);
+        wasAware = aware;
 
-        if (distToPlayer > detectionRange)
+        if (!aware)
         {
-            return; // Esperar a que el jugador entre a su territorio
+            // Deambula despacio en un círculo alrededor de su nido.
+            float angle = Time.time * 0.35f + homePosition.x;
+            Vector3 stroll = homePosition + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 2.2f;
+            CrawlAndStickToSurfaces(stroll, 0.45f);
+            return;
         }
 
-        // Evaluar ataque de salto Abrazacaras
-        if (distToPlayer >= minJumpDistance && distToPlayer <= jumpRange && Time.time - lastJumpTime >= jumpCooldown)
+        float distToPlayer = Vector3.Distance(transform.position, player.transform.position);
+
+        // Salta a la cara solo si lo ve, le toca su turno y nadie más está saltando.
+        if (senses.CanSee && distToPlayer >= minJumpDistance && distToPlayer <= jumpRange
+            && Time.time - lastJumpTime >= jumpCooldown && EnemyGroup.TryBeginAttack(this))
         {
             StartCoroutine(FacehuggerJumpRoutine());
             return;
         }
 
-        // Caminata y adherencia avanzada a paredes
-        CrawlAndStickToSurfaces();
+        CrawlAndStickToSurfaces(ApproachPoint(distToPlayer), 1f);
+    }
+
+    /// <summary>
+    /// Punto hacia el que camina: el jugador, pero abriéndose hacia su flanco mientras está lejos. Si acaba
+    /// de atacar guarda distancia en vez de quedarse pegada.
+    /// </summary>
+    private Vector3 ApproachPoint(float distance)
+    {
+        if (!senses.CanSee) return senses.LastKnownPosition;
+
+        Vector3 target = player.transform.position;
+        Vector3 fromPlayer = transform.position - target;
+        bool waiting = Time.time - lastJumpTime < jumpCooldown;
+        float open = flankSide * flankAngle * Mathf.Clamp01((distance - 2f) / 6f);
+        float keep = waiting ? 4f : 0f;
+        Vector3 goal = target + Quaternion.AngleAxis(open, Vector3.up) * fromPlayer.normalized * Mathf.Max(keep, distance * 0.55f);
+        return goal + EnemyGroup.Separation(this, 2.5f) * 2f;
     }
 
     /// <summary>
     /// Sistema de multi-raycasting para detectar y trepar fluidamente por paredes, techos y pisos.
     /// </summary>
-    private void CrawlAndStickToSurfaces()
+    /// <param name="goal">Punto al que quiere llegar.</param>
+    /// <param name="speedFactor">Fracción de la velocidad normal.</param>
+    private void CrawlAndStickToSurfaces(Vector3 goal, float speedFactor)
     {
         // 1. Raycasts de sondeo de superficie en múltiples direcciones
         RaycastHit bestHit = default;
@@ -399,11 +470,31 @@ public class SpiderEnemyController : MonoBehaviour
             // Adherencia magnética a la superficie
             Vector3 targetSurfacePos = bestHit.point + currentSurfaceNormal * groundOffset;
             transform.position = Vector3.Lerp(transform.position, targetSurfacePos, adhereSpeed * Time.deltaTime);
+            lastGroundedPosition = transform.position;
+            airTime = 0f;
+        }
+        else
+        {
+            // Sin superficie: regresa al último lugar firme (antes seguía caminando por el aire).
+            airTime += Time.deltaTime;
+            transform.position = Vector3.MoveTowards(transform.position, lastGroundedPosition, crawlSpeed * 2f * Time.deltaTime);
+            if (airTime > 0.15f) return;
         }
 
-        // 2. Dirección de avance hacia el jugador proyectada en el plano del muro
-        Vector3 dirToPlayer = player.transform.position - transform.position;
-        Vector3 surfaceMoveDir = Vector3.ProjectOnPlane(dirToPlayer, currentSurfaceNormal).normalized;
+        // 2. Dirección de avance hacia el objetivo proyectada en el plano del muro
+        Vector3 toGoal = Vector3.ProjectOnPlane(goal - transform.position, currentSurfaceNormal);
+        if (toGoal.magnitude < 0.35f) return;
+        Vector3 surfaceMoveDir = toGoal.normalized;
+
+        // Borde de una plataforma: si adelante no hay ni piso ni pared ni la cara lateral de la pieza, prueba a los lados.
+        if (!HasSurfaceAhead(surfaceMoveDir))
+        {
+            Vector3 left = Quaternion.AngleAxis(-70f, currentSurfaceNormal) * surfaceMoveDir;
+            Vector3 right = Quaternion.AngleAxis(70f, currentSurfaceNormal) * surfaceMoveDir;
+            if (HasSurfaceAhead(flankSide < 0f ? left : right)) surfaceMoveDir = flankSide < 0f ? left : right;
+            else if (HasSurfaceAhead(flankSide < 0f ? right : left)) surfaceMoveDir = flankSide < 0f ? right : left;
+            else return;
+        }
 
         if (surfaceMoveDir.sqrMagnitude > 0.001f)
         {
@@ -412,11 +503,19 @@ public class SpiderEnemyController : MonoBehaviour
             transform.rotation = Quaternion.Slerp(transform.rotation, targetLook, turnSpeed * Time.deltaTime);
 
             // Desplazar a lo largo de la superficie
-            transform.position += surfaceMoveDir * (crawlSpeed * Time.deltaTime);
+            transform.position += surfaceMoveDir * (crawlSpeed * speedFactor * Time.deltaTime);
 
             // Marcha orgánica sutil
             AnimateLegsWalking();
         }
+    }
+
+    /// <summary>Hay algo donde pisar un paso más adelante (o una pared para trepar).</summary>
+    private bool HasSurfaceAhead(Vector3 direction)
+    {
+        Vector3 origin = transform.position + currentSurfaceNormal * 0.2f;
+        return RaycastSurface(origin, direction, forwardWallCheckDistance, out _)
+            || RaycastSurface(origin + direction * 0.8f, -currentSurfaceNormal, surfaceCheckDistance * 1.6f, out _);
     }
 
     private void AnimateLegsWalking()
@@ -442,6 +541,7 @@ public class SpiderEnemyController : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < jumpWindupTime)
         {
+            if (health != null && health.IsDead) yield break;
             elapsed += Time.deltaTime;
             float t = elapsed / jumpWindupTime;
             transform.localScale = Vector3.Lerp(originalScale, new Vector3(originalScale.x * 1.35f, originalScale.y * 0.45f, originalScale.z * 1.35f), t) + Random.insideUnitSphere * 0.02f;
@@ -453,9 +553,11 @@ public class SpiderEnemyController : MonoBehaviour
         PlayAttackSound();
 
         // Objetivo: La cara/cámara del jugador
-        Vector3 targetFace = playerCameraTransform != null 
-            ? playerCameraTransform.position 
+        Vector3 targetFace = playerCameraTransform != null
+            ? playerCameraTransform.position
             : (player.transform.position + Vector3.up * 1.5f);
+        // Se adelanta un poco al movimiento del jugador: hay que cambiar de dirección para esquivarla.
+        targetFace += Vector3.ProjectOnPlane(senses.PlayerVelocity, Vector3.up) * (Vector3.Distance(transform.position, targetFace) / Mathf.Max(1f, jumpSpeed) * 0.5f);
 
         Vector3 leapDir = (targetFace - transform.position).normalized;
         Vector3 leapVelocity = leapDir * jumpSpeed + Vector3.up * 2.5f;
@@ -497,9 +599,16 @@ public class SpiderEnemyController : MonoBehaviour
             yield return null;
         }
 
-        if (state == SpiderState.Leaping)
+        // Falló y sigue en el aire: continúa cayendo hasta tocar algo o salir del nivel.
+        while (state == SpiderState.Leaping)
         {
-            LandOnSurface(Vector3.up, transform.position);
+            if (transform.position.y < homePosition.y - FallLimit) yield break;
+            if (RaycastSurface(transform.position, Vector3.down, 0.9f, out RaycastHit late))
+            {
+                LandOnSurface(late.normal, late.point);
+                yield break;
+            }
+            yield return null;
         }
     }
 
@@ -618,7 +727,8 @@ public class SpiderEnemyController : MonoBehaviour
             yield return null;
         }
 
-        LandOnSurface(Vector3.up, transform.position);
+        // No hay piso debajo: cayó al vacío.
+        if (health != null && !health.IsDead) health.Die();
     }
 
     private void LandOnSurface(Vector3 normal, Vector3 point)
@@ -634,6 +744,8 @@ public class SpiderEnemyController : MonoBehaviour
 
         state = SpiderState.Crawling;
         lastJumpTime = Time.time;
+        flankSide = Random.Range(-1f, 1f);
+        EnemyGroup.EndAttack(this);
         Debug.Log("[SpiderEnemyController] La araña aterrizó y reanudó el trepado.");
     }
 

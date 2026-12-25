@@ -1,6 +1,8 @@
+using NostalgIA.Core;
 using NostalgIA.Core.Events;
 using NostalgIA.Gameplay.Enemies;
 using NostalgIA.Gameplay.Player;
+using NostalgIA.Gameplay.Tools;
 using NostalgIA.Presentation.Audio;
 using System.Collections;
 using UnityEngine;
@@ -14,9 +16,18 @@ using UnityEngine;
 /// <b>Flying</b> en bucle siempre (capa base, mueve las alas) y <b>Shoot</b> al disparar en la capa
 /// «Disparo», que solo afecta la lengüeta del sobre; por eso las alas no dejan de moverse.
 /// Con animaciones, la vibración por escala al cargar el disparo se desactiva.
+///
+/// Comportamiento:
+/// <list type="bullet">
+/// <item>Vigila su zona; necesita ver u oír al jugador (<see cref="EnemySenses"/>).</item>
+/// <item>Vuela en círculos a su alrededor, sin encimarse con otros correos ni atravesar paredes.</item>
+/// <item>Solo dispara si tiene tiro limpio y apunta un poco adelante de donde va el jugador.</item>
+/// <item>Si le avientan un objeto intenta esquivarlo (no siempre lo logra) y con poca vida dispara doble.</item>
+/// <item>Si pierde de vista al jugador vuela a buscarlo donde lo vio por última vez.</item>
+/// </list>
 /// </remarks>
 [RequireComponent(typeof(EnemyHealth))]
-public class FlyingEnemyController : MonoBehaviour
+public class FlyingEnemyController : MonoBehaviour, IGroupEnemy
 {
     [Header("Hover & Flight")]
     [SerializeField] private float hoverHeight = 3.5f;
@@ -41,6 +52,19 @@ public class FlyingEnemyController : MonoBehaviour
     [SerializeField] private int projectileDamage = 1;
     [SerializeField] private float projectileSpeed = 12f;
 
+    [Header("Inteligencia")]
+    [SerializeField] private EnemySenses senses = new EnemySenses();
+    [Tooltip("Velocidad con la que rodea al jugador, en grados por segundo.")]
+    [SerializeField] private float orbitSpeed = 22f;
+    [Tooltip("Cuánto anticipa el movimiento del jugador al disparar (0 = apunta a donde está, 1 = tiro perfecto).")]
+    [SerializeField, Range(0f, 1f)] private float aimLead = 0.6f;
+    [Tooltip("Probabilidad de esquivar un objeto lanzado que viene hacia él.")]
+    [SerializeField, Range(0f, 1f)] private float dodgeChance = 0.45f;
+    [Tooltip("Velocidad del esquive, en m/s.")]
+    [SerializeField] private float dodgeSpeed = 9f;
+    [Tooltip("Radio en el que avisa a otros enemigos al ver al jugador, en m.")]
+    [SerializeField, Min(0f)] private float alarmRadius = 14f;
+
     [Header("Audio")]
     [Tooltip("Sonido cuando el email dispara (Universfield - Arcade Shot).")]
     [SerializeField] private AudioClip shootClip;
@@ -58,6 +82,25 @@ public class FlyingEnemyController : MonoBehaviour
     /// <summary>Capa del Animator donde está el disparo (encima del vuelo).</summary>
     private const int ShootLayer = 1;
 
+    private readonly Collider[] threats = new Collider[6];
+    private Vector3 velocity;
+    private float orbitSide = 1f;
+    private float nextOrbitChange;
+    private float nextThreatCheck;
+    private float dodgeUntil;
+    private Vector3 dodgeDirection;
+    private bool wasAware;
+
+    /// <inheritdoc/>
+    public Transform Body => transform;
+
+    private void OnEnable() => EnemyGroup.Join(this);
+
+    private void OnDisable() => EnemyGroup.Leave(this);
+
+    /// <summary>Un compañero vio al jugador.</summary>
+    public void HearAlarm(Vector3 playerPosition) => senses.Notice(playerPosition);
+
     private void Awake()
     {
         health = GetComponent<EnemyHealth>();
@@ -66,6 +109,8 @@ public class FlyingEnemyController : MonoBehaviour
         anim = GetComponent<EnemyAnimation>();
         SetupAudioSource();
         FindPlayer();
+        orbitSide = Random.value < 0.5f ? -1f : 1f;
+        health.onTakeDamage.AddListener(_ => { if (player != null) senses.Notice(player.transform.position); });
     }
 
     private void SetupAudioSource()
@@ -100,26 +145,20 @@ public class FlyingEnemyController : MonoBehaviour
             return;
         }
 
-        if (player.IsDead)
+        senses.Tick(transform, 0f, player, detectionRange);
+        bool aware = senses.IsAware;
+        if (aware && !wasAware)
         {
-            HandleIdleHover();
-            return;
+            // Lo acaba de descubrir: avisa a los demás y se toma un momento antes de disparar.
+            EnemyGroup.RaiseAlarm(this, senses.LastKnownPosition, alarmRadius);
+            nextFireTime = Mathf.Max(nextFireTime, Time.time + 0.8f);
         }
+        wasAware = aware;
 
-        float distanceToPlayer = Vector3.Distance(transform.position, player.transform.position);
+        LookForThreats();
+        Fly(aware ? CombatPosition() : IdlePosition(), aware);
 
-        if (distanceToPlayer > detectionRange)
-        {
-            HandleIdleHover();
-            return;
-        }
-
-        HandleFlightMovement(distanceToPlayer);
-
-        if (!isCharging && Time.time >= nextFireTime)
-        {
-            StartCoroutine(ChargeAndShootRoutine());
-        }
+        if (aware && senses.CanSee && !isCharging && Time.time >= nextFireTime && EnemyGroup.TryTakeTurn()) StartCoroutine(ChargeAndShootRoutine());
     }
 
     private void FindPlayer()
@@ -131,52 +170,85 @@ public class FlyingEnemyController : MonoBehaviour
         }
     }
 
-    private void HandleIdleHover()
+    /// <summary>Sin jugador: da vueltas pequeñas alrededor de donde apareció.</summary>
+    private Vector3 IdlePosition()
     {
-        float bobOffset = Mathf.Sin(Time.time * bobSpeed) * bobAmount;
-        Vector3 targetPos = spawnPosition + Vector3.up * bobOffset;
-        transform.position = Vector3.Lerp(transform.position, targetPos, Time.deltaTime * 2f);
+        float angle = Time.time * 0.4f + spawnPosition.x;
+        return spawnPosition + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 1.8f;
     }
 
-    private void HandleFlightMovement(float currentDistance)
+    /// <summary>Punto del círculo alrededor del jugador al que quiere llegar.</summary>
+    private Vector3 CombatPosition()
     {
-        Vector3 playerPos = player.transform.position;
-        Vector3 targetPos = playerPos;
+        // Sin verlo, va a donde lo vio por última vez, un poco más alto para asomarse.
+        if (!senses.CanSee) return senses.LastKnownPosition + Vector3.up * (hoverHeight + 1.5f);
 
-        // Mantener altura sobre el suelo / jugador con efecto de flotación
-        float bobOffset = Mathf.Sin(Time.time * bobSpeed) * bobAmount;
-        targetPos.y = Mathf.Max(playerPos.y + hoverHeight + bobOffset, hoverHeight * 0.5f);
-
-        // Movimiento de acercamiento o retroceso
-        Vector3 desiredPosition = transform.position;
-        if (currentDistance > preferredDistance + 1f)
+        if (Time.time >= nextOrbitChange)
         {
-            // Acercarse
-            Vector3 approachDir = (playerPos - transform.position).normalized;
-            desiredPosition += approachDir * (flySpeed * Time.deltaTime);
-            desiredPosition.y = targetPos.y;
-        }
-        else if (currentDistance < minDistance)
-        {
-            // Retroceder
-            Vector3 retreatDir = (transform.position - playerPos).normalized;
-            desiredPosition += retreatDir * (flySpeed * Time.deltaTime);
-            desiredPosition.y = targetPos.y;
-        }
-        else
-        {
-            // Flotar en su posición con el cabeceo suave
-            desiredPosition.y = Mathf.Lerp(transform.position.y, targetPos.y, Time.deltaTime * 2f);
+            nextOrbitChange = Time.time + Random.Range(2.5f, 5f);
+            orbitSide = -orbitSide;
         }
 
-        transform.position = Vector3.Lerp(transform.position, desiredPosition, Time.deltaTime * flySpeed);
+        Vector3 center = player.transform.position;
+        Vector3 fromPlayer = transform.position - center;
+        fromPlayer.y = 0f;
+        if (fromPlayer.sqrMagnitude < 0.01f) fromPlayer = transform.right;
+        float distance = fromPlayer.magnitude;
+        // Mantiene su distancia preferida; si el jugador se acerca demasiado, retrocede más.
+        float radius = distance < minDistance ? preferredDistance * 1.3f : preferredDistance;
+        // Mientras carga el disparo casi no se mueve: es el momento para pegarle.
+        float step = isCharging ? 0f : orbitSpeed * orbitSide;
+        Vector3 ring = Quaternion.Euler(0f, step, 0f) * (fromPlayer / distance) * radius;
+        return center + ring + Vector3.up * hoverHeight;
+    }
 
-        // Orientarse hacia el jugador
-        Vector3 lookDir = (playerPos + Vector3.up * 1f) - transform.position;
-        if (lookDir.sqrMagnitude > 0.001f)
+    /// <summary>
+    /// Vuela con inercia hacia un punto: frena al llegar, se separa de otros enemigos y, si hay una
+    /// pared en el camino, resbala sobre ella.
+    /// </summary>
+    private void Fly(Vector3 goal, bool fast)
+    {
+        goal.y += Mathf.Sin(Time.time * bobSpeed + spawnPosition.z) * bobAmount;
+        Vector3 desired = Vector3.ClampMagnitude(goal - transform.position, 1f) * (fast ? flySpeed * 1.6f : flySpeed * 0.6f);
+        desired += EnemyGroup.Separation(this, 3.5f) * flySpeed;
+        if (Time.time < dodgeUntil) desired = dodgeDirection * dodgeSpeed;
+
+        velocity = Vector3.Lerp(velocity, desired, 1f - Mathf.Exp(-(Time.time < dodgeUntil ? 14f : 3.5f) * Time.deltaTime));
+        float distance = velocity.magnitude * Time.deltaTime;
+        if (distance > 0.0001f && Physics.SphereCast(transform.position, 0.5f, velocity.normalized, out RaycastHit wall, distance + 0.35f,
+                                                     Layers.Masks.SolidGeometry, QueryTriggerInteraction.Ignore)
+            && !wall.collider.transform.IsChildOf(transform))
         {
-            Quaternion targetRot = Quaternion.LookRotation(lookDir.normalized);
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, rotationSpeed * Time.deltaTime);
+            velocity = Vector3.ProjectOnPlane(velocity, wall.normal);
+        }
+        transform.position += velocity * Time.deltaTime;
+
+        // Voltea hacia el jugador o hacia donde vuela.
+        Vector3 look = fast ? (senses.CanSee ? player.transform.position : senses.LastKnownPosition) + Vector3.up - transform.position : Vector3.ProjectOnPlane(velocity, Vector3.up);
+        if (look.sqrMagnitude > 0.01f)
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(look), rotationSpeed * Time.deltaTime);
+    }
+
+    /// <summary>Busca objetos lanzados que vengan hacia él y decide si los esquiva.</summary>
+    private void LookForThreats()
+    {
+        if (Time.time < nextThreatCheck) return;
+        nextThreatCheck = Time.time + 0.08f;
+
+        int count = Physics.OverlapSphereNonAlloc(transform.position, 9f, threats, Layers.Masks.Absorbable | Layers.Masks.PlayerProjectile, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+        {
+            Rigidbody body = threats[i].attachedRigidbody;
+            if (body == null || !body.TryGetComponent(out Absorbable thrown) || !thrown.IsThrown) continue;
+            Vector3 toMe = transform.position - body.position;
+            if (body.linearVelocity.sqrMagnitude < 25f || Vector3.Angle(body.linearVelocity, toMe) > 14f) continue;
+
+            nextThreatCheck = Time.time + 1.4f;                  // Decide una sola vez por objeto.
+            if (isCharging || Random.value > dodgeChance) return;   // Cargando el disparo no puede esquivar.
+            Vector3 side = Vector3.Cross(body.linearVelocity, Vector3.up).normalized * (Random.value < 0.5f ? -1f : 1f);
+            dodgeDirection = (side + Vector3.up * 0.35f).normalized;
+            dodgeUntil = Time.time + 0.3f;
+            return;
         }
     }
 
@@ -201,10 +273,13 @@ public class FlyingEnemyController : MonoBehaviour
 
         transform.localScale = originalScale;
 
-        // Disparar proyectil si sigue en rango
-        if (player != null && !player.IsDead && Vector3.Distance(transform.position, player.transform.position) <= detectionRange * 1.2f)
+        // Dispara si sigue en rango; con la mitad de la vida o menos, dos veces seguidas.
+        int shots = health != null && health.CurrentHealth * 2 <= health.MaxHealth ? 2 : 1;
+        for (int i = 0; i < shots; i++)
         {
-            Shoot();
+            if (health != null && health.IsDead) yield break;
+            if (player != null && !player.IsDead && Vector3.Distance(transform.position, player.transform.position) <= detectionRange * 1.2f) Shoot();
+            if (i + 1 < shots) yield return new WaitForSeconds(0.28f);
         }
 
         nextFireTime = Time.time + fireRate;
@@ -216,6 +291,8 @@ public class FlyingEnemyController : MonoBehaviour
     {
         Vector3 origin = shootPoint != null ? shootPoint.position : transform.position + transform.forward * 0.8f;
         Vector3 target = player != null ? player.transform.position + Vector3.up * 1f : origin + transform.forward * 10f;
+        // Tiempo que tarda el proyectil en llegar: apunta hacia donde el jugador estará.
+        if (player != null) target += Vector3.ProjectOnPlane(senses.PlayerVelocity, Vector3.up) * (Vector3.Distance(origin, target) / Mathf.Max(1f, projectileSpeed) * aimLead);
         Vector3 direction = (target - origin).normalized;
 
         if (projectilePrefab != null)

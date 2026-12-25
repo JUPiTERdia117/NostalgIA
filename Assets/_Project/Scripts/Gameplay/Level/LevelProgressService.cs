@@ -24,9 +24,9 @@ namespace NostalgIA.Gameplay.Level
     /// <list type="bullet">
     /// <item><b>Mejoras.</b> Al empezar un nivel (carga de escena o cruce de puerta) fija la
     /// capacidad de la aspiradora y el alcance del gancho que indica <see cref="LevelCatalog"/>.</item>
-    /// <item><b>Cruce de puerta.</b> Cruzar la puerta del Tutorial (<see cref="LevelGateCrossed"/>)
+    /// <item><b>Cruce de puerta.</b> Cruzar la puerta de un nivel (<see cref="LevelGateCrossed"/>)
     /// guarda el progreso del nivel sin mostrar ninguna pantalla: el juego sigue en el nivel nuevo.</item>
-    /// <item><b>Fin del juego.</b> La meta final de Verano (<see cref="StationCompleted"/>) detiene
+    /// <item><b>Fin del juego.</b> La meta final de Otoño (<see cref="StationCompleted"/>) detiene
     /// al jugador y publica <see cref="LevelCompleted"/> con el tiempo del nivel, el tiempo de la
     /// partida completa (solo si empezó en el primer nivel) y las estrellas de todo el juego.</item>
     /// </list>
@@ -93,13 +93,28 @@ namespace NostalgIA.Gameplay.Level
             if (!LevelCatalog.TryGet(scene, out LevelCatalog.Level level)) return;
             levelStartTime = Time.time;
 
-            VacuumTool vacuum = FindAnyObjectByType<VacuumTool>(FindObjectsInactive.Include);
+            VacuumTool vacuum = FindTool<VacuumTool>();
             if (vacuum != null) vacuum.SetCapacity(level.VacuumCapacity);
-            GrappleTool grapple = FindAnyObjectByType<GrappleTool>(FindObjectsInactive.Include);
+            GrappleTool grapple = FindTool<GrappleTool>();
             if (grapple != null) grapple.SetRange(grapple.BaseRange * level.GrappleRangeMultiplier);
 
             // El HUD lee la capacidad nueva al recibir este evento.
             if (announce) EventBus<UpgradeApplied>.Raise(new UpgradeApplied(ToolId.Vacuum, level.VacuumCapacity));
+        }
+
+        /// <summary>
+        /// Busca la herramienta del jugador. Al llegar por una puerta, la escena también tiene el jugador
+        /// de respaldo (apagado): se elige la herramienta cuyo jugador está encendido.
+        /// </summary>
+        private static T FindTool<T>() where T : Component
+        {
+            T[] all = FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (int i = 0; i < all.Length; i++)
+            {
+                PlayerMotor owner = all[i].GetComponentInParent<PlayerMotor>(true);
+                if (owner != null && owner.gameObject.activeInHierarchy) return all[i];
+            }
+            return all.Length > 0 ? all[0] : null;
         }
 
         /// <summary>Guarda el resultado, detiene al jugador y pide la pantalla de resultados.</summary>

@@ -1,0 +1,276 @@
+fileFormatVersion: 2
+guid: f8ad1eeb2bfc0438d9e26f956b72a385
+ModelImporter:
+  serializedVersion: 24300
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_Agua
+    second: {fileID: 2100000, guid: ba00c92031aab442c84f0cd153f56ffb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_Azulejo
+    second: {fileID: 2100000, guid: 23036b2805de14b148d0f596938e24a7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_Caratula
+    second: {fileID: 2100000, guid: 548a0925ee2e24aee8d10c2e6ef031a0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_Cielo
+    second: {fileID: 2100000, guid: 6730c14e2bf3a4ca58367ca15482bcec, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_Corteza
+    second: {fileID: 2100000, guid: 287abffd6eb66477ba8aab12e7e4f88d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_Damero
+    second: {fileID: 2100000, guid: 31000b96c0e1443abbcfb1395cc85752, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_DameroHojas
+    second: {fileID: 2100000, guid: 6b9337fe0d95a4331bf9c33c191e3bb9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_DameroMovil
+    second: {fileID: 2100000, guid: 8564542ce529c405896cfd038ccb337b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_Foco
+    second: {fileID: 2100000, guid: c434d3f687d6c42fb96e25387177a839, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_Goma
+    second: {fileID: 2100000, guid: 6961e9594560a4a459a4e8a9fcd82536, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_Hojas
+    second: {fileID: 2100000, guid: 6466cb30751c847908a1000c9d166bec, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_HojasDoradas
+    second: {fileID: 2100000, guid: 1f3faaf4b9a6048299bde1943e22bc02, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_Laton
+    second: {fileID: 2100000, guid: d06e10dc872374688b76ba9966d31513, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_MaderaClara
+    second: {fileID: 2100000, guid: 70c35b5e59aa6470e8d1bb2f57a67f29, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_Marmol
+    second: {fileID: 2100000, guid: eee13682ea2674a1080fc31c52be1788, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_Metal
+    second: {fileID: 2100000, guid: f588e0ad1d2b849f0ba254ce0257e758, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_MetalPintado
+    second: {fileID: 2100000, guid: dd17ef02766e94ded930b4cf4c3357ea, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_Mirada
+    second: {fileID: 2100000, guid: a97690a872b41464cb1da85dfa13d29d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_Niebla
+    second: {fileID: 2100000, guid: 4ed62169095984fea82a46138fee78e8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_Orbe
+    second: {fileID: 2100000, guid: 76db9dac3542c481681f7e6780f6d206, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_Pantalla
+    second: {fileID: 2100000, guid: 57d7a85972e964780a8ca94cc9c720ce, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_PantallaAzar
+    second: {fileID: 2100000, guid: 8911a0f98a3594ed0a8ed4cd0a10e60f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_Piedra
+    second: {fileID: 2100000, guid: b4abfe456fd8547859ceb1ff72265d81, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_Plastico
+    second: {fileID: 2100000, guid: b146c1b5b067548c296291ab402a02cd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_PlasticoRosa
+    second: {fileID: 2100000, guid: 0f44e264571f24096a9258f1f0f5da77, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_Puerta
+    second: {fileID: 2100000, guid: 82c065820bf51406aa5990a7a7b9c42a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_Suelo
+    second: {fileID: 2100000, guid: 74bf8f0861af143dea7d90dad1552c40, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_Tapiz
+    second: {fileID: 2100000, guid: 0d76b92c1902a42aca6ea0547790e5ba, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_Techo
+    second: {fileID: 2100000, guid: 573a29ea0e36a481dac7963555958d35, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_Tubo
+    second: {fileID: 2100000, guid: 4acf581c251d24fdd9d5e51113670ed9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_Vacio
+    second: {fileID: 2100000, guid: a399d356e2b804771af3ef8df0b4b5e2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_Vidrio
+    second: {fileID: 2100000, guid: 8f68e1a233c3e4c2db55b9fb9e8cbc78, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: OT_VidrioLuz
+    second: {fileID: 2100000, guid: ecc198d2b66aa476aa3701b8ab54964d, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 1
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 0
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

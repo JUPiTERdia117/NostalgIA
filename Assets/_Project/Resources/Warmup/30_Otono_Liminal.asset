@@ -1,0 +1,336 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a38d0c16813b477293346c9e5c96c17, type: 3}
+  m_Name: 30_Otono_Liminal
+  m_EditorClassIdentifier: NostalgIA.Presentation::NostalgIA.Presentation.Levels.WarmupManifest
+  sceneName: 30_Otono_Liminal
+  entries:
+  - Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 31000b96c0e1443abbcfb1395cc85752, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 0d76b92c1902a42aca6ea0547790e5ba, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 573a29ea0e36a481dac7963555958d35, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 23036b2805de14b148d0f596938e24a7, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 6b9337fe0d95a4331bf9c33c191e3bb9, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: a399d356e2b804771af3ef8df0b4b5e2, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 3924138508869669257, guid: 4a8a491c1c54e47c2a8480cf91569d3e, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 74bf8f0861af143dea7d90dad1552c40, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 3924138508869669257, guid: 4a8a491c1c54e47c2a8480cf91569d3e, type: 3}
+    Submesh: 1
+    Material: {fileID: 2100000, guid: b4abfe456fd8547859ceb1ff72265d81, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 3925315186502303819, guid: 3bd1750e273e64aefaa09eccb78af1f7, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: eee13682ea2674a1080fc31c52be1788, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 0f44e264571f24096a9258f1f0f5da77, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: b4abfe456fd8547859ceb1ff72265d81, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: ba00c92031aab442c84f0cd153f56ffb, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: eee13682ea2674a1080fc31c52be1788, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 940dceaa79b034f42805a74f0455f303, type: 2}
+    Layer: 7
+  - Mesh: {fileID: 8993180550899496540, guid: 31e025e4aa3a240a7a1e289ed32eb227, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: f588e0ad1d2b849f0ba254ce0257e758, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 8993180550899496540, guid: 31e025e4aa3a240a7a1e289ed32eb227, type: 3}
+    Submesh: 1
+    Material: {fileID: 2100000, guid: b146c1b5b067548c296291ab402a02cd, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 2461378376269735110, guid: 31e025e4aa3a240a7a1e289ed32eb227, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 57d7a85972e964780a8ca94cc9c720ce, type: 2}
+    Layer: 0
+  - Mesh: {fileID: -4053343473087991166, guid: 1193e6327bd914de4883529db5a7bb5e, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: a97690a872b41464cb1da85dfa13d29d, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: d06e10dc872374688b76ba9966d31513, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 3140967619493104911, guid: e3b7c611e6c2b7fab9cb9d249a1ea1d8, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 9a27229f303141880bcdb8c7464dc3c8, type: 2}
+    Layer: 8
+  - Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: a89ce31d7533b9fd98d05f3cafd48430, type: 2}
+    Layer: 8
+  - Mesh: {fileID: 289301614986012343, guid: 48d010c04c8d908a4aeedef514fa5d49, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: e9952553d9c13e320b7ccd13ac8b46b7, type: 2}
+    Layer: 8
+  - Mesh: {fileID: 8195499056177016675, guid: 1590c7a088f56ca5b9b1b5ed5a6bb896, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 4b5cfb0f5fb010bc9b08ef40fdc4b7eb, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 8195499056177016675, guid: 1590c7a088f56ca5b9b1b5ed5a6bb896, type: 3}
+    Submesh: 1
+    Material: {fileID: 2100000, guid: fa6d44c32d34f0d2799192ad8991782b, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 8564542ce529c405896cfd038ccb337b, type: 2}
+    Layer: 0
+  - Mesh: {fileID: -128098987515292326, guid: 0dc2de5b459f04b4d9d6530dbb5b2709, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: d06e10dc872374688b76ba9966d31513, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: ea13f633503cd4eddb6ee6d06d6e9b49, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 0dbd84e6e5db24dc481f1586b84d2a4d, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 20cfe9ec78df442178f602925a8fe715, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 4300000, guid: e502660417c7947ed8c6ba133b3f72b0, type: 2}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 7d85010d309f04fdf87f4ef8c1abb73a, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: dfe90a53ed7a943549660f7aa4df8dde, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: ccc835224603442ddb75bcf3e065b236, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 5b774a3acd7c64f1cb8c3d4f0e697455, type: 2}
+    Layer: 0
+  - Mesh: {fileID: -8545447256379345787, guid: 0323c1acbc322758fa52c69861ab4ede, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 9cc8717db934efaf089ce512719e5012, type: 2}
+    Layer: 0
+  - Mesh: {fileID: -8545447256379345787, guid: 0323c1acbc322758fa52c69861ab4ede, type: 3}
+    Submesh: 1
+    Material: {fileID: 2100000, guid: 7ae7b301ba281a7d9a84cd9c898f6a90, type: 2}
+    Layer: 0
+  - Mesh: {fileID: -8545447256379345787, guid: 0323c1acbc322758fa52c69861ab4ede, type: 3}
+    Submesh: 2
+    Material: {fileID: 2100000, guid: f090a10bf1fc764038d93d952832dd0e, type: 2}
+    Layer: 0
+  - Mesh: {fileID: -6306165518510694157, guid: 0323c1acbc322758fa52c69861ab4ede, type: 3}
+    Submesh: 1
+    Material: {fileID: 2100000, guid: d585c2fdc872a81f39b1f4608ea59b8a, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 2832822873855585004, guid: 0323c1acbc322758fa52c69861ab4ede, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: d585c2fdc872a81f39b1f4608ea59b8a, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 2832822873855585004, guid: 0323c1acbc322758fa52c69861ab4ede, type: 3}
+    Submesh: 1
+    Material: {fileID: 2100000, guid: f090a10bf1fc764038d93d952832dd0e, type: 2}
+    Layer: 0
+  - Mesh: {fileID: -7070831255929112694, guid: d91946a734254e014a9627cc28379c8b, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 63003641a2f4c53138e18234c9912b6e, type: 2}
+    Layer: 0
+  - Mesh: {fileID: -7070831255929112694, guid: d91946a734254e014a9627cc28379c8b, type: 3}
+    Submesh: 1
+    Material: {fileID: 2100000, guid: 9eca2e49a09466c73b52340cc0289bd5, type: 2}
+    Layer: 0
+  - Mesh: {fileID: -7699666271181864620, guid: d91946a734254e014a9627cc28379c8b, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 02e7d3086782d8d5297171b576cfc76e, type: 2}
+    Layer: 0
+  - Mesh: {fileID: -7699666271181864620, guid: d91946a734254e014a9627cc28379c8b, type: 3}
+    Submesh: 1
+    Material: {fileID: 2100000, guid: 7d3ab30e42f053fb9a32ed821d1aaafd, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 3209554841506446676, guid: d91946a734254e014a9627cc28379c8b, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 63003641a2f4c53138e18234c9912b6e, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 3209554841506446676, guid: d91946a734254e014a9627cc28379c8b, type: 3}
+    Submesh: 1
+    Material: {fileID: 2100000, guid: 9eca2e49a09466c73b52340cc0289bd5, type: 2}
+    Layer: 0
+  - Mesh: {fileID: -1764814519981889553, guid: d91946a734254e014a9627cc28379c8b, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 7d3ab30e42f053fb9a32ed821d1aaafd, type: 2}
+    Layer: 0
+  - Mesh: {fileID: -1764814519981889553, guid: d91946a734254e014a9627cc28379c8b, type: 3}
+    Submesh: 1
+    Material: {fileID: 2100000, guid: 02e7d3086782d8d5297171b576cfc76e, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 4493585093827132993, guid: 017941ca37aa09008a1c6ad326bea8e5, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: c8291e1354b8d3ba8953ed59a7b2dbf5, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 759096203756417900, guid: 017941ca37aa09008a1c6ad326bea8e5, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 41e56f82ed680220585e37a93da6c7fd, type: 2}
+    Layer: 0
+  - Mesh: {fileID: -8761976922659346040, guid: 017941ca37aa09008a1c6ad326bea8e5, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: c8291e1354b8d3ba8953ed59a7b2dbf5, type: 2}
+    Layer: 0
+  - Mesh: {fileID: -6877918899990030461, guid: 4a51e59cb15f54379bfe7622e73f18d8, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 70c35b5e59aa6470e8d1bb2f57a67f29, type: 2}
+    Layer: 0
+  - Mesh: {fileID: -220825397589730395, guid: 4a51e59cb15f54379bfe7622e73f18d8, type: 3}
+    Submesh: 1
+    Material: {fileID: 2100000, guid: 82c065820bf51406aa5990a7a7b9c42a, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 550022486869428860, guid: 05763d7a9873b4e1a83dfa6081b16979, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 4acf581c251d24fdd9d5e51113670ed9, type: 2}
+    Layer: 0
+  - Mesh: {fileID: -4440879138503416625, guid: bdffeb921b17e4918b3be0e8e842088d, type: 3}
+    Submesh: 1
+    Material: {fileID: 2100000, guid: ecc198d2b66aa476aa3701b8ab54964d, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 2461378376269735110, guid: 31e025e4aa3a240a7a1e289ed32eb227, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 8911a0f98a3594ed0a8ed4cd0a10e60f, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 1601399309961095853, guid: b7db9c7a1897145c890fb2f10c9f7a29, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 287abffd6eb66477ba8aab12e7e4f88d, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 7660333482284705257, guid: b7db9c7a1897145c890fb2f10c9f7a29, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 6466cb30751c847908a1000c9d166bec, type: 2}
+    Layer: 0
+  - Mesh: {fileID: -551121666008260574, guid: b043b9b2337312e46862c15e787c3f59, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: b939facce414c77468238eb93b0dbf56, type: 2}
+    Layer: 0
+  - Mesh: {fileID: -551121666008260574, guid: b043b9b2337312e46862c15e787c3f59, type: 3}
+    Submesh: 1
+    Material: {fileID: 2100000, guid: 4293b01d7f3e733f88d7b267eb0c04bd, type: 2}
+    Layer: 0
+  - Mesh: {fileID: -551121666008260574, guid: b043b9b2337312e46862c15e787c3f59, type: 3}
+    Submesh: 2
+    Material: {fileID: 2100000, guid: 6ce3b6a48e4297474ada72a1992bde92, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: a399d356e2b804771af3ef8df0b4b5e2, type: 2}
+    Layer: 0
+  - Mesh: {fileID: -4282009400806741258, guid: 6103b2b80446e4dfd9cd7e957a6f59a1, type: 3}
+    Submesh: 1
+    Material: {fileID: 2100000, guid: 8f68e1a233c3e4c2db55b9fb9e8cbc78, type: 2}
+    Layer: 0
+  - Mesh: {fileID: -4282009400806741258, guid: 6103b2b80446e4dfd9cd7e957a6f59a1, type: 3}
+    Submesh: 2
+    Material: {fileID: 2100000, guid: c434d3f687d6c42fb96e25387177a839, type: 2}
+    Layer: 0
+  - Mesh: {fileID: -6877918899990030461, guid: ba1a653e059dc4687b6d375ae0b95983, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: dd17ef02766e94ded930b4cf4c3357ea, type: 2}
+    Layer: 0
+  - Mesh: {fileID: -5934519189186265141, guid: ba1a653e059dc4687b6d375ae0b95983, type: 3}
+    Submesh: 1
+    Material: {fileID: 2100000, guid: 6961e9594560a4a459a4e8a9fcd82536, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 8411087521822389943, guid: e0a29cb076e6446aaaa6acaae728cb6a, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 0f44e264571f24096a9258f1f0f5da77, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 5578467693587972603, guid: 21467ae1d31d442eba89756b82cbb550, type: 3}
+    Submesh: 1
+    Material: {fileID: 2100000, guid: 548a0925ee2e24aee8d10c2e6ef031a0, type: 2}
+    Layer: 0
+  - Mesh: {fileID: -4413151577215107907, guid: 5cdc96c566eaa4acfaa8ffd1677773f7, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 1f3faaf4b9a6048299bde1943e22bc02, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 4ed62169095984fea82a46138fee78e8, type: 2}
+    Layer: 0
+  - Mesh: {fileID: -220825397589730395, guid: 03445b961cb8740ce9a4be7e73a2b414, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 6466cb30751c847908a1000c9d166bec, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 8592483a967ae451997508b49ae79e0b, type: 2}
+    Layer: 0
+  - Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 0e6d64548eaf8470199e90809979943e, type: 2}
+    Layer: 6
+  - Mesh: {fileID: -7387706064836869012, guid: 75b05a9674e5316ef94692c037609d2e, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 1b505e9029cd54bba9f819acb571b98a, type: 2}
+    Layer: 6
+  - Mesh: {fileID: -8302102485596996044, guid: 75b05a9674e5316ef94692c037609d2e, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 36e468cf27a1d4bb2a80759dc31ae6eb, type: 2}
+    Layer: 6
+  - Mesh: {fileID: 2212009239438826721, guid: 75b05a9674e5316ef94692c037609d2e, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 2a88b81bbeb444e96ba752f181207320, type: 2}
+    Layer: 6
+  - Mesh: {fileID: -2228417370725966487, guid: 75b05a9674e5316ef94692c037609d2e, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 0bef31cf2cc9a4c449668357bb64618c, type: 2}
+    Layer: 6
+  - Mesh: {fileID: -2672194731218637548, guid: 75b05a9674e5316ef94692c037609d2e, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 6b83cc50f95b4415cbf2bc92278f4956, type: 2}
+    Layer: 6
+  - Mesh: {fileID: 8691780276856062721, guid: 75b05a9674e5316ef94692c037609d2e, type: 3}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 8602b7ab2c90f4745a54794441ffbb4d, type: 2}
+    Layer: 6
+  - Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: aaf6f49b1a8434b54b9700d2d794187d, type: 2}
+    Layer: 6
+  - Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+    Submesh: 0
+    Material: {fileID: 2100000, guid: 613fbde175d577b40a41eb0aa3d0ae07, type: 2}
+    Layer: 6

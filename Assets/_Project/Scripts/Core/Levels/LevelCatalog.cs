@@ -17,7 +17,7 @@ namespace NostalgIA.Core.Levels
     /// a Verano desde el menú da las mismas herramientas que llegar cruzando la puerta.
     /// </para>
     /// <para>
-    /// Una puerta de nivel que apunta a una escena que no está aquí (por ejemplo, Otoño, que es
+    /// Una puerta de nivel que apunta a una escena que no está aquí (por ejemplo, Invierno, que es
     /// contenido post lanzamiento) se trata como la meta final del juego.
     /// </para>
     /// </remarks>
@@ -53,6 +53,8 @@ namespace NostalgIA.Core.Levels
             new Level(SceneNames.Tutorial, "Tutorial", 3, 1f, string.Empty),
             // Mejoras al completar el Tutorial: aspiradora de 3 a 8 objetos y +25 % de alcance del gancho.
             new Level(SceneNames.VeranoFrutiger, "Verano", 8, 1.25f, SceneNames.Tutorial),
+            // Mejoras al completar Verano: 12 objetos y +50 % de alcance del gancho.
+            new Level(SceneNames.Otono, "Otoño", 12, 1.5f, SceneNames.VeranoFrutiger),
         };
 
         /// <summary>Busca un nivel por el nombre de su escena.</summary>
